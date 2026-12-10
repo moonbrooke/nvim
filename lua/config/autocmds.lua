@@ -2,9 +2,15 @@ local function augroup(name)
 	return vim.api.nvim_create_augroup("user_" .. name, { clear = true })
 end
 
--- Format on save
+-- Format on save (via conform, with LSP fallback; honours FormatDisable/:FormatDisable!)
 vim.api.nvim_create_autocmd("BufWritePre", {
-    callback = function() vim.lsp.buf.format() end,
+    group = augroup("format_on_save"),
+    callback = function()
+        if vim.g.disable_autoformat or vim.b.disable_autoformat then
+            return
+        end
+        require("conform").format({ lsp_format = "fallback", timeout_ms = 500 })
+    end,
 })
 
 -- Check if we need to reload the file when it changed
@@ -17,11 +23,11 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
     end,
 })
 
--- Highlight on yank
-vim.api.nvim_create_autocmd("TextYankPost", {
+-- Highlight on yank/put (vim.hl.on_yank() is deprecated since 0.13)
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
     group = augroup("highlight_yank"),
     callback = function()
-        (vim.hl or vim.highlight).on_yank()
+        vim.hl.hl_op()
     end,
 })
 
@@ -72,7 +78,7 @@ vim.api.nvim_create_autocmd("FileType", {
                 vim.cmd("close")
                 pcall(vim.api.nvim_buf_delete, event.buf, { force = true })
             end, {
-                buffer = event.buf,
+                buf = event.buf,
                 silent = true,
                 desc = "Quit buffer",
             })
@@ -90,38 +96,5 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- Set filetype for .env and .env.* files
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-    group = augroup("env_filetype"),
-    pattern = { "*.env", ".env.*" },
-    callback = function()
-        vim.opt_local.filetype = "sh"
-    end,
-})
-
--- Set filetype for .toml files
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-    group = augroup("toml_filetype"),
-    pattern = { "*.tomg-config*" },
-    callback = function()
-        vim.opt_local.filetype = "toml"
-    end,
-})
-
--- Set filetype for .ejs files
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-    group = augroup("ejs_filetype"),
-    pattern = { "*.ejs", "*.ejs.t" },
-    callback = function()
-        vim.opt_local.filetype = "embedded_template"
-    end,
-})
-
--- Set filetype for .code-snippets files
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-    group = augroup("code_snippets_filetype"),
-    pattern = { "*.code-snippets" },
-    callback = function()
-        vim.opt_local.filetype = "json"
-    end,
-})
+-- NOTE: .env/.ejs/.code-snippets/etc. filetypes are defined in config.filetypes
+-- via vim.filetype.add() instead of BufRead autocmds.

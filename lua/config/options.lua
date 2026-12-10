@@ -36,7 +36,7 @@ opt.writebackup = false -- Don't create backup before writing
 opt.swapfile = false -- Don't create swap files
 opt.undofile = true -- Persistent undo
 opt.undolevels = 10000
-opt.undodir = vim.fn.expand("~/.vim/undodir") -- Undo directory
+opt.undodir = "~/.vim/undodir" -- Undo directory (~ is expanded by vim.opt since 0.13)
 
 -- Behavior settings
 opt.backspace = "indent,eol,start" -- Better backspace behavior

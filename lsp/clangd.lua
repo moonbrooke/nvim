@@ -1,2 +1,6 @@
 ---@type vim.lsp.Config
-return {}
+return {
+    cmd = { "clangd" },
+    filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" },
+    root_markers = { ".clangd", "compile_commands.json", "compile_flags.txt", ".git" },
+}

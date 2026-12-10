@@ -106,8 +106,9 @@ vim.api.nvim_create_autocmd("PackChanged", {
     end,
 })
 
-vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+-- 0.13: expr options can be assigned Lua functions directly
+vim.wo.foldexpr = vim.treesitter.foldexpr
+vim.bo.indentexpr = require("nvim-treesitter").indentexpr
 
 vim.api.nvim_create_autocmd("FileType", {
     pattern = { "*" },
