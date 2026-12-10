@@ -20,16 +20,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		local buf = args.buf
 		if client then
 			-- Built-in completion
-			if completion == "native" and client:supports_method("textDocument/completion") then
+			if completion == "native" and client:supports_method("textDocument/completion", args.buf) then
 				vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
 			end
 
 			-- Inlay hints
-			if client:supports_method("textDocument/inlayHints") then
+			if client:supports_method("textDocument/inlayHints", args.buf) then
 				vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
 			end
 
-            if client:supports_method("textDocument/documentColor") then
+            if client:supports_method("textDocument/documentColor", args.buf) then
                 vim.lsp.document_color.enable(true, { bufnr = args.buf }, {
                     style = "background", -- 'background', 'foreground', or 'virtual'
                 })
@@ -42,7 +42,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 						km.mode or "n",
 						km.keys,
 						km.func,
-						{ buffer = buf, desc = "LSP: " .. km.desc, nowait = km.nowait }
+						{ buf = buf, desc = "LSP: " .. km.desc, nowait = km.nowait }
 					)
 				end
 			end
@@ -50,7 +50,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- Enable LSP servers for Neovim 0.11+
+-- Enable LSP servers for Neovim 0.13+
 vim.lsp.enable({
 	"lua_ls",
 	"html",

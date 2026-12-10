@@ -6,7 +6,7 @@ Neovim config with LSPs.
 
 Requirements:
 
-- [Neovim 0.12+](https://github.com/neovim/neovim/releases/)
+- [Neovim 0.13+](https://github.com/neovim/neovim/releases/)
 - Basic utils: `git`, `make`, `unzip`, C Compiler (`gcc`), `ripgrep`
 - If you use custom Linux setup you'll need a clipboard tool (i.e. `wl-clipboard`, `xclip`, etc.)
 - Terminal with [Nerd Fonts](https://www.nerdfonts.com/) installed.
